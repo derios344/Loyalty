@@ -84,7 +84,7 @@ pytest
 ## Roadmap
 
 - [x] Hito 1: API base, modelos, migraciones y CRUD de clientes
-- [ ] Hito 2: autenticación (JWT) y comercios
+- [x] Hito 2: autenticación (JWT) y comercios
 - [ ] Hito 3: motor de puntos en Rust
 - [ ] Hito 4: ledger de puntos e integración Python → Rust
 - [ ] Hito 5: premios y canjes
