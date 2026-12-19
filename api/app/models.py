@@ -1,14 +1,14 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
 
 class Merchant(Base):
     __tablename__ = "merchants"
@@ -37,6 +37,7 @@ class Customer(Base):
 
     merchant: Mapped["Merchant"] = relationship(back_populates="customers")
     transactions: Mapped[list["PointTransaction"]] = relationship(back_populates="customer")
+
 
 class PointTransaction(Base):
     __tablename__ = "point_transactions"
