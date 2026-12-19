@@ -80,6 +80,9 @@ pytest
 | POST   | `/customers`      | Crear cliente                   |
 | GET    | `/customers`      | Listar clientes con su saldo    |
 | GET    | `/customers/{id}` | Obtener un cliente con su saldo |
+| POST   | `/auth/register`  | Registrar un comercio                  |
+| POST   | `/auth/login`     | Obtener token de acceso                |
+| GET    | `/auth/me`        | Datos del comercio autenticado         |
 
 ## Roadmap
 
