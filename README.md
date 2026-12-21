@@ -84,11 +84,28 @@ pytest
 | POST   | `/auth/login`     | Obtener token de acceso                |
 | GET    | `/auth/me`        | Datos del comercio autenticado         |
 
+## Motor de puntos (Rust)
+
+```powershell
+cd points-engine
+cargo test
+cargo run
+```
+
+Escucha en el puerto `PORT` (por defecto 8080).
+
+| Método | Ruta                | Descripción                                   |
+|--------|---------------------|-----------------------------------------------|
+| GET    | `/health`           | Estado del servicio                           |
+| POST   | `/calculate`        | Puntos ganados por una compra (monto en centavos) |
+| POST   | `/redeem/validate`  | Valida un canje y devuelve el saldo resultante |
+
+
 ## Roadmap
 
 - [x] Hito 1: API base, modelos, migraciones y CRUD de clientes
 - [x] Hito 2: autenticación (JWT) y comercios
-- [ ] Hito 3: motor de puntos en Rust
+- [x] Hito 3: motor de puntos en Rust
 - [ ] Hito 4: ledger de puntos e integración Python → Rust
 - [ ] Hito 5: premios y canjes
 - [ ] Hito 6: panel web
