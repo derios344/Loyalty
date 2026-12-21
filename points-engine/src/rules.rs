@@ -40,10 +40,14 @@ impl std::error::Error for EngineError {}
 /// Puntos ganados por una compra. Los puntos parciales se descartan (redondeo hacia abajo).
 pub fn calculate_points(amount_cents: u64, rule: &EarnRule) -> Result<u64, EngineError> {
     if rule.cents_per_point == 0 {
-        return Err(EngineError::InvalidRule("cents_per_point must be greater than 0"));
+        return Err(EngineError::InvalidRule(
+            "cents_per_point must be greater than 0",
+        ));
     }
     if rule.multiplier_percent == 0 {
-        return Err(EngineError::InvalidRule("multiplier_percent must be greater than 0"));
+        return Err(EngineError::InvalidRule(
+            "multiplier_percent must be greater than 0",
+        ));
     }
 
     let base = amount_cents / rule.cents_per_point;
@@ -139,7 +143,10 @@ mod tests {
     fn redeem_rejects_insufficient_balance() {
         assert_eq!(
             validate_redeem(49, 50),
-            Err(EngineError::InsufficientBalance { balance: 49, cost: 50 })
+            Err(EngineError::InsufficientBalance {
+                balance: 49,
+                cost: 50
+            })
         );
     }
 

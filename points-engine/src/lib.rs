@@ -1,10 +1,10 @@
 pub mod rules;
 
 use axum::{
+    Json, Router,
     http::StatusCode,
     response::{IntoResponse, Response},
     routing::{get, post},
-    Json, Router,
 };
 use rules::{EarnRule, EngineError};
 use serde::{Deserialize, Serialize};
