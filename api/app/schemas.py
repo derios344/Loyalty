@@ -38,3 +38,33 @@ class CustomerOut(BaseModel):
     phone: str | None
     created_at: datetime
     balance: int = 0
+
+class ProgramOut(BaseModel):
+    cents_per_point: int
+
+
+class ProgramUpdate(BaseModel):
+    cents_per_point: int = Field(gt=0)
+
+
+class PurchaseCreate(BaseModel):
+    amount_cents: int = Field(gt=0)
+
+
+class RedeemCreate(BaseModel):
+    points: int = Field(gt=0)
+    reason: str = Field(default="Redemption", max_length=255)
+
+
+class TransactionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    points: int
+    reason: str
+    created_at: datetime
+
+
+class LedgerEntryOut(BaseModel):
+    transaction: TransactionOut
+    balance: int

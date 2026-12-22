@@ -83,6 +83,11 @@ pytest
 | POST   | `/auth/register`  | Registrar un comercio                  |
 | POST   | `/auth/login`     | Obtener token de acceso                |
 | GET    | `/auth/me`        | Datos del comercio autenticado         |
+| GET    | `/program`                         | Ver la regla de puntos del comercio       |
+| PUT    | `/program`                         | Cambiar centavos por punto                |
+| POST   | `/customers/{id}/purchases`        | Registrar una compra y sumar puntos       |
+| POST   | `/customers/{id}/redeem`           | Canjear puntos (validado por el motor)    |
+| GET    | `/customers/{id}/transactions`     | Historial de movimientos                  |
 
 ## Motor de puntos (Rust)
 
@@ -100,13 +105,31 @@ Escucha en el puerto `PORT` (por defecto 8080).
 | POST   | `/calculate`        | Puntos ganados por una compra (monto en centavos) |
 | POST   | `/redeem/validate`  | Valida un canje y devuelve el saldo resultante |
 
+## Consistencia de canjes
+
+El saldo se calcula sobre un ledger de solo inserción. Para que dos canjes simultáneos
+no gasten los mismos puntos, `redeem_points` bloquea la fila del cliente con
+`SELECT ... FOR UPDATE` mientras lee el saldo, consulta al motor Rust y registra el
+movimiento.
+
+```powershell
+# con la API (:8000) y el motor (:8080) corriendo
+python scripts\check_concurrent_redeem.py
+```
+
+Lanza 5 canjes simultáneos por todo el saldo; solo uno debe prosperar.
+
+La API necesita el motor en `ENGINE_URL`. En Windows usá `127.0.0.1` y no `localhost`
+(`localhost` resuelve primero a IPv6 y agrega unos 2 segundos por llamada).
+Los montos van siempre en centavos.
+
 
 ## Roadmap
 
 - [x] Hito 1: API base, modelos, migraciones y CRUD de clientes
 - [x] Hito 2: autenticación (JWT) y comercios
 - [x] Hito 3: motor de puntos en Rust
-- [ ] Hito 4: ledger de puntos e integración Python → Rust
+- [x] Hito 4: ledger de puntos e integración Python → Rust
 - [ ] Hito 5: premios y canjes
 - [ ] Hito 6: panel web
 - [ ] Hito 7: deploy en Railway y CI
