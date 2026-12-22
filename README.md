@@ -88,6 +88,11 @@ pytest
 | POST   | `/customers/{id}/purchases`        | Registrar una compra y sumar puntos       |
 | POST   | `/customers/{id}/redeem`           | Canjear puntos (validado por el motor)    |
 | GET    | `/customers/{id}/transactions`     | Historial de movimientos                  |
+| POST   | `/rewards`                                   | Crear un premio                            |
+| GET    | `/rewards`                                   | Listar premios activos (`?include_inactive=true` para todos) |
+| GET    | `/rewards/{id}`                              | Ver un premio                              |
+| PATCH  | `/rewards/{id}`                              | Editar o desactivar un premio              |
+| POST   | `/customers/{id}/rewards/{reward_id}/redeem` | Canjear un premio del catálogo             |
 
 ## Motor de puntos (Rust)
 
@@ -130,6 +135,6 @@ Los montos van siempre en centavos.
 - [x] Hito 2: autenticación (JWT) y comercios
 - [x] Hito 3: motor de puntos en Rust
 - [x] Hito 4: ledger de puntos e integración Python → Rust
-- [ ] Hito 5: premios y canjes
+- [x] Hito 5: premios y canjes
 - [ ] Hito 6: panel web
 - [ ] Hito 7: deploy en Railway y CI
