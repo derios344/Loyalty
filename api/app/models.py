@@ -18,6 +18,9 @@ class Merchant(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    cents_per_point: Mapped[int] = mapped_column(
+        Integer, default=10000, server_default="10000"
+    )  # 10000 = 100.00 ARS por punto
 
     customers: Mapped[list["Customer"]] = relationship(back_populates="merchant")
 
