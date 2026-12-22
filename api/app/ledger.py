@@ -39,7 +39,12 @@ def record_purchase(
 
 
 def redeem_points(
-    db: Session, merchant_id: int, customer_id: int, cost: int, reason: str
+    db: Session,
+    merchant_id: int,
+    customer_id: int,
+    cost: int,
+    reason: str,
+    reward_id: int | None = None,
 ) -> PointTransaction:
     try:
         # Bloquea la fila del cliente: otro canje del mismo cliente espera acá
@@ -56,7 +61,7 @@ def redeem_points(
         engine.validate_redeem(balance, cost)  # lanza si el saldo no alcanza
 
         transaction = PointTransaction(
-            customer_id=customer.id, points=-cost, reason=reason
+            customer_id=customer.id, points=-cost, reason=reason, reward_id=reward_id
         )
         db.add(transaction)
         db.commit()

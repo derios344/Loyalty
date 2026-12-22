@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.models import Customer, Merchant, PointTransaction, Reward
 
 from app import engine, ledger
 from app.database import get_db
@@ -91,3 +92,40 @@ def list_transactions(
         .order_by(PointTransaction.id.desc())
         .limit(limit)
     ).all()
+
+@router.post(
+    "/{customer_id}/rewards/{reward_id}/redeem",
+    response_model=LedgerEntryOut,
+    status_code=201,
+)
+def redeem_reward(
+    customer_id: int,
+    reward_id: int,
+    db: Session = Depends(get_db),
+    merchant: Merchant = Depends(get_current_merchant),
+):
+    reward = db.get(Reward, reward_id)
+    if reward is None or reward.merchant_id != merchant.id:
+        raise HTTPException(status_code=404, detail="Reward not found")
+    if not reward.active:
+        raise HTTPException(status_code=409, detail="Reward is not available")
+
+    try:
+        transaction = ledger.redeem_points(
+            db,
+            merchant.id,
+            customer_id,
+            reward.cost_points,
+            f"Reward: {reward.name}",
+            reward_id=reward.id,
+        )
+    except ledger.CustomerNotFound:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    except engine.EngineUnavailable:
+        raise _unavailable()
+    except engine.EngineRejected as exc:
+        raise _rejected(exc)
+    return LedgerEntryOut(
+        transaction=TransactionOut.model_validate(transaction),
+        balance=ledger.get_balance(db, customer_id),
+    )
