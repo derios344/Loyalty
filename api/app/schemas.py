@@ -62,9 +62,33 @@ class TransactionOut(BaseModel):
     id: int
     points: int
     reason: str
+    reward_id: int | None = None
     created_at: datetime
 
 
 class LedgerEntryOut(BaseModel):
     transaction: TransactionOut
     balance: int
+
+class RewardCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    description: str | None = Field(default=None, max_length=255)
+    cost_points: int = Field(gt=0)
+
+
+class RewardUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    description: str | None = Field(default=None, max_length=255)
+    cost_points: int | None = Field(default=None, gt=0)
+    active: bool | None = None
+
+
+class RewardOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    description: str | None
+    cost_points: int
+    active: bool
+    created_at: datetime
