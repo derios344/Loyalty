@@ -136,5 +136,5 @@ Los montos van siempre en centavos.
 - [x] Hito 3: motor de puntos en Rust
 - [x] Hito 4: ledger de puntos e integración Python → Rust
 - [x] Hito 5: premios y canjes
-- [ ] Hito 6: panel web
-- [ ] Hito 7: deploy en Railway y CI
+- [x] Hito 6: panel web
+
