@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-BASE = "http://127.0.0.1:8000"
+BASE = "http://127.0.0.1:8000/api"
 EMAIL = "race@example.com"
 PASSWORD = "clave12345"
 
