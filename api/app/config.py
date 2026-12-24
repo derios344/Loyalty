@@ -9,4 +9,6 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
 
+    web_dist_dir: str | None = None
+
 settings = Settings()

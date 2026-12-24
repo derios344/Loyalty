@@ -1,6 +1,10 @@
+from pathlib import Path
+
 from fastapi import APIRouter, FastAPI
 
+from app.config import settings
 from app.routers import auth, customers, points, program, rewards
+from app.web import mount_web
 
 app = FastAPI(
     title="Loyalty API",
@@ -24,3 +28,8 @@ def health():
 
 
 app.include_router(api)
+
+# El panel compilado vive en web/dist, salvo que WEB_DIST_DIR indique otra carpeta.
+# Va al final: la ruta comodín captura todo lo que no coincidió con la API.
+_default_dist = Path(__file__).resolve().parents[2] / "web" / "dist"
+mount_web(app, Path(settings.web_dist_dir) if settings.web_dist_dir else _default_dist)
