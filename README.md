@@ -222,7 +222,7 @@ loyalty/
 - [x] Hito 6: panel web
 - [ ] Hito 7: instalación para terceros
   - [x] La API sirve el panel y vive bajo `/api`
-  - [ ] Registro cerrado tras el primer comercio
+  - [x] Registro cerrado tras el primer comercio
   - [ ] Scripts de instalación y arranque
   - [ ] Datos de demo
   - [ ] CI y releases con binarios precompilados
