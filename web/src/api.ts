@@ -99,6 +99,7 @@ export const api = {
     }),
 
   me: () => request<Merchant>('/auth/me'),
+  registrationStatus: () => request<{ open: boolean }>('/auth/registration'),
 
   listCustomers: () => request<Customer[]>('/customers'),
   getCustomer: (id: number) => request<Customer>(`/customers/${id}`),

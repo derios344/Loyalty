@@ -92,3 +92,6 @@ class RewardOut(BaseModel):
     cost_points: int
     active: bool
     created_at: datetime
+
+class RegistrationStatus(BaseModel):
+    open: bool
