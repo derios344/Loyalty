@@ -66,8 +66,9 @@ function Find-Engine {
   return $null
 }
 
+# -w: nunca pedir contraseña por teclado (si falta o es incorrecta, falla de inmediato).
 function Test-Database([string]$url) {
-  Capture { & $psql $url -tAqc 'SELECT 1' 2>&1 | Out-Null }
+  Capture { & $psql -w $url -tAqc 'SELECT 1' 2>&1 | Out-Null }
   return ($LASTEXITCODE -eq 0)
 }
 
@@ -84,6 +85,7 @@ $psql = Find-Psql
 if (-not $psql) {
   Fail 'No se encontró PostgreSQL. Instalá la versión 16 desde https://www.postgresql.org/download/windows/ y volvé a ejecutar.'
 }
+$env:PGCONNECT_TIMEOUT = '5'   # ninguna conexión a PostgreSQL espera más de 5 segundos
 Write-Host 'Python y PostgreSQL encontrados.'
 
 # ------------------------------------------------------------ entorno python
@@ -133,18 +135,21 @@ if (Test-Database $dbUrl) {
     Fail 'Con estos datos no puedo crear la base automáticamente. Usá un usuario y una base propios (minúsculas, números y guion bajo) o creala a mano como indica el README.'
   }
   Write-Host "Si el usuario '$dbUser' ya existía con otra clave, se le va a poner la del .env."
-  $secure = Read-Host "Contraseña del usuario 'postgres' de PostgreSQL" -AsSecureString
+  Write-Host ''
+  Write-Host "Escribí la contraseña del usuario 'postgres' y apretá Enter." -ForegroundColor Yellow
+  Write-Host '(Mientras escribís puede no verse nada: es normal.)' -ForegroundColor Yellow
+  $secure = Read-Host "Contraseña de 'postgres'" -AsSecureString
   $env:PGPASSWORD = (New-Object System.Net.NetworkCredential('', $secure)).Password
   try {
-    $roleExists = Capture { & $psql -h $dbHost -p $dbPort -U postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname = '$dbUser'" }
+    $roleExists = Capture { & $psql -w -h $dbHost -p $dbPort -U postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname = '$dbUser'" }
     if ($LASTEXITCODE -ne 0) {
       Fail 'No se pudo conectar como postgres. Revisá la contraseña y que el servicio de PostgreSQL esté en marcha.'
     }
     $verb = if ("$roleExists".Trim() -eq '1') { 'ALTER' } else { 'CREATE' }
-    Run { & $psql -h $dbHost -p $dbPort -U postgres -c "$verb USER $dbUser WITH PASSWORD '$dbPass'" } 'la creación del usuario'
-    $dbExists = Capture { & $psql -h $dbHost -p $dbPort -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$dbName'" }
+    Run { & $psql -w -h $dbHost -p $dbPort -U postgres -c "$verb USER $dbUser WITH PASSWORD '$dbPass'" } 'la creación del usuario'
+    $dbExists = Capture { & $psql -w -h $dbHost -p $dbPort -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$dbName'" }
     if ("$dbExists".Trim() -ne '1') {
-      Run { & $psql -h $dbHost -p $dbPort -U postgres -c "CREATE DATABASE $dbName OWNER $dbUser" } 'la creación de la base'
+      Run { & $psql -w -h $dbHost -p $dbPort -U postgres -c "CREATE DATABASE $dbName OWNER $dbUser" } 'la creación de la base'
     }
   } finally {
     Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
