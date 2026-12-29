@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows-package:
+    name: Paquete para Windows
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: points-engine
+
+      - name: Build panel
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build points engine
+        working-directory: points-engine
+        run: cargo build --release --locked
+
+      - name: Assemble package
+        shell: pwsh
+        run: |
+          $name = "loyalty-$($env:TAG)-windows"
+          $dest = "package/$name"
+          New-Item -ItemType Directory -Force "$dest/web", "$dest/bin" | Out-Null
+
+          Copy-Item api "$dest/api" -Recurse
+          Get-ChildItem "$dest/api" -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
+          Remove-Item "$dest/api/tests" -Recurse -Force
+
+          Copy-Item web/dist "$dest/web/dist" -Recurse
+          Copy-Item points-engine/target/release/points-engine.exe "$dest/bin/"
+
+          foreach ($file in 'install.ps1', 'start.ps1', '.env.example', 'README.md', 'LICENSE', 'CHANGELOG.md') {
+            if (Test-Path $file) { Copy-Item $file $dest }
+          }
+
+          Compress-Archive -Path $dest -DestinationPath "$name.zip"
+          $hash = (Get-FileHash "$name.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name.zip" | Set-Content "$name.zip.sha256"
+          "PKG=$name" | Add-Content -Path $env:GITHUB_ENV
+
+      - name: Publish release
+        shell: pwsh
+        run: |
+          $flags = @()
+          if ($env:TAG -like '*-*') { $flags += '--prerelease' }
+          gh release create $env:TAG "$($env:PKG).zip" "$($env:PKG).zip.sha256" --title $env:TAG --generate-notes @flags
