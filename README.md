@@ -1,4 +1,5 @@
 # Loyalty
+[![CI](https://github.com/derios344/Loyalty/actions/workflows/ci.yml/badge.svg)](https://github.com/derios344/Loyalty/actions/workflows/ci.yml)
 
 Sistema de fidelización para comercios: los clientes acumulan puntos por sus compras y los canjean por premios. Pensado para que cualquiera pueda descargarlo e instalarlo en su propio negocio.
 
@@ -25,6 +26,30 @@ Para el usuario final es una sola dirección: la API y el panel comparten puerto
 - PostgreSQL 16
 - Rust estable (para compilar el motor)
 - Node.js LTS (para compilar el panel)
+
+## Descarga (Windows)
+
+La forma más simple: bajá el `.zip` de la última versión desde la pestaña
+[Releases](../../releases). Ya incluye el motor y el panel compilados, así que
+solo necesitás **Python 3.11+** y **PostgreSQL 16**.
+
+1. Descomprimilo en una carpeta propia (por ejemplo `C:\Loyalty`).
+2. Abrí PowerShell en esa carpeta y ejecutá:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+3. Abrí <http://127.0.0.1:8000> y creá la cuenta del dueño.
+
+Para verificar la descarga, comparala con el archivo `.sha256` del release:
+
+```powershell
+Get-FileHash .\loyalty-v0.1.0-windows.zip -Algorithm SHA256
+```
+
+Si preferís compilar desde el código fuente, hacen falta además Rust y Node.js (ver abajo).
 
 ## Instalación
 
@@ -223,7 +248,7 @@ loyalty/
 - [ ] Hito 7: instalación para terceros
   - [x] La API sirve el panel y vive bajo `/api`
   - [x] Registro cerrado tras el primer comercio
-  - [ ] Scripts de instalación y arranque
-  - [ ] Datos de demo
+  - [x] Scripts de instalación y arranque
+  - [x] Datos de demo
   - [ ] CI y releases con binarios precompilados
   - [ ] Guía de instalación, copias de seguridad y licencia
